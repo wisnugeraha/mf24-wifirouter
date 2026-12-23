@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Write the router's one-line excuse to entry.txt."""
+
+import os
+import sys
+from pathlib import Path
+
+LINE = (
+    "Sorry, I dropped your call: 47 devices wanted bandwidth, "
+    "the 2014 printer said please, and you never do."
+)
+
+
+def validate(line: str) -> str:
+    if not isinstance(line, str):
+        raise TypeError("entry must be text")
+    if "\n" in line or "\r" in line:
+        raise ValueError("entry must be one line")
+    if not line.strip():
+        raise ValueError("entry must not be only white space")
+    if not 1 <= len(line) <= 160:
+        raise ValueError(f"entry must be 1-160 characters, got {len(line)}")
+    line.encode("utf-8")  # raises if not encodable as UTF-8
+    return line
+
+
+def output_path(argv: list[str]) -> Path:
+    if len(argv) > 1:
+        target = Path(argv[1])
+        return target if target.suffix == ".txt" else target / "entry.txt"
+    output_dir = os.environ.get("OUTPUT_DIR", "/output")
+    return Path(output_dir) / "entry.txt"
+
+
+def main(argv: list[str] | None = None) -> int:
+    line = validate(LINE)
+    path = output_path(sys.argv if argv is None else argv)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(line + "\n", encoding="utf-8")
+    print(f"{line} ({len(line)} characters) -> {path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
