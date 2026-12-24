@@ -10,6 +10,8 @@ LINE = (
     "the 2014 printer said please, and you never do."
 )
 
+MAX_ENTRY_CHARS = 160
+
 
 def validate(line: str) -> str:
     if not isinstance(line, str):
@@ -18,13 +20,21 @@ def validate(line: str) -> str:
         raise ValueError("entry must be one line")
     if not line.strip():
         raise ValueError("entry must not be only white space")
-    if not 1 <= len(line) <= 160:
-        raise ValueError(f"entry must be 1-160 characters, got {len(line)}")
+    if not 1 <= len(line) <= MAX_ENTRY_CHARS:
+        raise ValueError(
+            f"entry must be 1-{MAX_ENTRY_CHARS} characters, got {len(line)}"
+        )
     line.encode("utf-8")  # raises if not encodable as UTF-8
     return line
 
 
 def output_path(argv: list[str]) -> Path:
+    """Resolve where entry.txt goes.
+
+    An explicit argument wins: a ``.txt`` path is used as-is, any other
+    path is treated as a directory. Without an argument, fall back to
+    ``$OUTPUT_DIR`` (default ``/output``).
+    """
     if len(argv) > 1:
         target = Path(argv[1])
         return target if target.suffix == ".txt" else target / "entry.txt"
